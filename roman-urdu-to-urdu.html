@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman Urdu to Urdu Converter: Type in English Letters, Get Urdu Text</title>
+<meta name="description" content="Free Roman Urdu to Urdu converter. Type words like 'aap kaise hain' and get آپ کیسے ہیں in Urdu script. Copy and paste into WhatsApp, Word or social media.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Roman Urdu to Urdu</div>
+<h1>Roman Urdu to Urdu Converter</h1>
+<p class="lead">Type Urdu in English letters on the left and see Urdu script on the right. Copy it anywhere.</p>
+
+<div class="card">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" id="two">
+    <div>
+      <label for="src">Roman Urdu</label>
+      <textarea id="src" placeholder="aap kaise hain? main theek hoon, shukriya"></textarea>
+    </div>
+    <div>
+      <label for="dst">اردو</label>
+      <textarea id="dst" class="urdu" dir="rtl" style="min-height:140px" placeholder="یہاں اردو آئے گی"></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="copy">Copy Urdu text</button>
+    <button id="clear" class="sec">Clear</button>
+  </div>
+  <div id="stat" class="note" style="margin-top:8px"></div>
+  <div class="warn">Roman Urdu has no fixed spelling, so no converter is perfect. Common words are matched from a built-in word list; unknown words are guessed from sound and may need a quick edit in the right-hand box. Teach it your own words below and it remembers them in this browser.</div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">Teach the converter (optional)</h2>
+  <p class="note">One word per line, like <code>mubarak=مبارک</code>. Saved only in your browser.</p>
+  <textarea id="mine" placeholder="mubarak=مبارک&#10;kitab=کتاب"></textarea>
+  <div class="actions"><button id="save" class="sec">Save my words</button></div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>How it works</h2>
+  <h3>How do I type for best results?</h3>
+  <p>Write each word the way most people spell it: "kya", "nahi", "bohat", "zindagi". Use "aa" for the long آ sound, "kh", "gh", "sh", "ch" for خ غ ش چ.</p>
+  <h3>Can I use it in WhatsApp or Facebook?</h3>
+  <p>Yes. Press Copy and paste into any app that supports Urdu.</p>
+  <h3>Does it send my text anywhere?</h3>
+  <p>No. The conversion runs on your device.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+var RAW=(
+"main=میں,mein=میں,mai=میں,me=میں,hum=ہم,tum=تم,aap=آپ,ap=آپ,tu=تو,woh=وہ,wo=وہ,yeh=یہ,ye=یہ,ya=یا,hai=ہے,hain=ہیں,hoon=ہوں,ho=ہو,hota=ہوتا,hoti=ہوتی,hote=ہوتے,tha=تھا,thi=تھی,the=تھے,thay=تھے,"+
+"ka=کا,ki=کی,ke=کے,ko=کو,se=سے,ne=نے,par=پر,pe=پہ,per=پر,aur=اور,or=اور,lekin=لیکن,magar=مگر,kyun=کیوں,kyon=کیوں,kya=کیا,kiya=کیا,kaun=کون,kab=کب,kahan=کہاں,kaha=کہا,kaise=کیسے,kaisa=کیسا,kaisi=کیسی,"+
+"kitna=کتنا,kitni=کتنی,kitne=کتنے,kuch=کچھ,koi=کوئی,sab=سب,sabhi=سبھی,bohat=بہت,bahut=بہت,bohot=بہت,bhi=بھی,hi=ہی,to=تو,toh=تو,nahi=نہیں,nahin=نہیں,na=نہ,haan=ہاں,han=ہاں,ji=جی,"+
+"acha=اچھا,accha=اچھا,achha=اچھا,achi=اچھی,achay=اچھے,bura=برا,theek=ٹھیک,thik=ٹھیک,shukriya=شکریہ,meherbani=مہربانی,mehrbani=مہربانی,salam=سلام,assalam=السلام,alaikum=علیکم,walaikum=وعلیکم,"+
+"khuda=خدا,allah=اللہ,hafiz=حافظ,pyar=پیار,mohabbat=محبت,dil=دل,zindagi=زندگی,dost=دوست,dosti=دوستی,ghar=گھر,pani=پانی,khana=کھانا,chai=چائے,roti=روٹی,kaam=کام,kam=کم,waqt=وقت,"+
+"aaj=آج,kal=کل,raat=رات,din=دن,subah=صبح,shaam=شام,abhi=ابھی,phir=پھر,jab=جب,tab=تب,ab=اب,yahan=یہاں,wahan=وہاں,idhar=ادھر,udhar=ادھر,andar=اندر,bahar=باہر,upar=اوپر,neeche=نیچے,saath=ساتھ,sath=ساتھ,liye=لیے,"+
+"wala=والا,wali=والی,wale=والے,mera=میرا,meri=میری,mere=میرے,tera=تیرا,teri=تیری,tere=تیرے,tumhara=تمہارا,tumhari=تمہاری,tumhare=تمہارے,hamara=ہمارا,hamari=ہماری,hamare=ہمارے,apna=اپنا,apni=اپنی,apne=اپنے,"+
+"uska=اس کا,uski=اس کی,uske=اس کے,iska=اس کا,iski=اس کی,iske=اس کے,is=اس,us=اس,in=ان,un=ان,unka=ان کا,mujhe=مجھے,mujh=مجھ,tumhe=تمہیں,tumhen=تمہیں,tujhe=تجھے,hamen=ہمیں,hume=ہمیں,use=اسے,unhe=انہیں,inhe=انہیں,"+
+"aao=آؤ,aana=آنا,aya=آیا,aye=آئے,ayi=آئی,jana=جانا,ja=جا,jao=جاؤ,gaya=گیا,gayi=گئی,gaye=گئے,karna=کرنا,kar=کر,karo=کرو,karta=کرتا,karti=کرتی,karte=کرتے,kare=کرے,dena=دینا,do=دو,diya=دیا,di=دی,liya=لیا,lena=لینا,le=لے,lo=لو,"+
+"dekh=دیکھ,dekho=دیکھو,dekhna=دیکھنا,bol=بول,bolo=بولو,suno=سنو,sun=سن,batao=بتاؤ,bata=بتا,rehna=رہنا,raho=رہو,rahe=رہے,raha=رہا,rahi=رہی,reh=رہ,chal=چل,chalo=چلو,aa=آ,ruk=رک,ruko=رکو,likh=لکھ,likho=لکھو,"+
+"parh=پڑھ,parho=پڑھو,khao=کھاؤ,kha=کھا,pi=پی,pio=پیو,so=سو,sona=سونا,uth=اٹھ,utho=اٹھو,baith=بیٹھ,baitho=بیٹھو,mil=مل,milo=ملو,milna=ملنا,pata=پتا,maloom=معلوم,malum=معلوم,samajh=سمجھ,"+
+"chahiye=چاہیے,chahta=چاہتا,chahti=چاہتی,chahte=چاہتے,sakta=سکتا,sakti=سکتی,sakte=سکتے,paisa=پیسہ,paise=پیسے,rupay=روپے,rupaye=روپے,kitab=کتاب,kitabein=کتابیں,"+
+"school=اسکول,college=کالج,university=یونیورسٹی,pakistan=پاکستان,lahore=لاہور,karachi=کراچی,islamabad=اسلام آباد,gujranwala=گوجرانوالہ,punjab=پنجاب,urdu=اردو,english=انگریزی,"+
+"insan=انسان,log=لوگ,bacha=بچہ,bache=بچے,beta=بیٹا,beti=بیٹی,bhai=بھائی,behan=بہن,ammi=امی,abbu=ابو,amma=اماں,abba=ابا,maa=ماں,baap=باپ,ustad=استاد,doctor=ڈاکٹر,"+
+"mobile=موبائل,phone=فون,computer=کمپیوٹر,internet=انٹرنیٹ,video=ویڈیو,photo=فوٹو,tasveer=تصویر,khabar=خبر,khushi=خوشی,gham=غم,mubarak=مبارک,eid=عید,ramzan=رمضان,dua=دعا,"+
+"inshallah=ان شاء اللہ,mashallah=ماشاء اللہ,alhamdulillah=الحمدللہ,bismillah=بسم اللہ,behtreen=بہترین,khoobsurat=خوبصورت,pyara=پیارا,pyari=پیاری,bara=بڑا,bari=بڑی,bare=بڑے,"+
+"chota=چھوٹا,choti=چھوٹی,chote=چھوٹے,naya=نیا,nai=نئی,naye=نئے,purana=پرانا,sahi=صحیح,galat=غلط,zaroor=ضرور,zaroori=ضروری,mushkil=مشکل,asaan=آسان,aasan=آسان,jaldi=جلدی,der=دیر,"+
+"thora=تھوڑا,zyada=زیادہ,ziada=زیادہ,bas=بس,sirf=صرف,bilkul=بالکل,shayad=شاید,kabhi=کبھی,hamesha=ہمیشہ,aksar=اکثر,roz=روز,har=ہر,ek=ایک,teen=تین,char=چار,paanch=پانچ,chhe=چھ,saat=سات,aath=آٹھ,nau=نو,das=دس,sau=سو,hazar=ہزار,lakh=لاکھ,"+
+"naam=نام,umar=عمر,shehar=شہر,mulk=ملک,duniya=دنیا,jahan=جہاں,jo=جو,jis=جس,jaise=جیسے,waise=ویسے,isliye=اس لیے,kyunke=کیونکہ,agar=اگر,warna=ورنہ,balke=بلکہ,baad=بعد,pehle=پہلے,pehla=پہلا,doosra=دوسرا,aakhri=آخری,"+
+"yaad=یاد,yaar=یار,janab=جناب,sahab=صاحب,khatam=ختم,shuru=شروع,mehnat=محنت,koshish=کوشش,kamyabi=کامیابی,business=بزنس,tool=ٹول,free=فری,online=آن لائن,download=ڈاؤن لوڈ,upload=اپ لوڈ,hello=ہیلو,good=گڈ,morning=مارننگ,night=نائٹ,thanks=تھینکس,sorry=سوری,please=پلیز,"+
+"bhaijan=بھائی جان,jaan=جان,zaban=زبان,likhna=لکھنا,parhna=پڑھنا,bolna=بولنا,sunna=سننا,chalna=چلنا,kehna=کہنا,keh=کہہ,kahan=کہاں,kaafi=کافی,kafi=کافی,saaf=صاف,mashhoor=مشہور,wajah=وجہ,matlab=مطلب,mazaq=مذاق,"+
+"mazay=مزے,mazedar=مزیدار,sachi=سچی,sach=سچ,jhoot=جھوٹ,mubarakbad=مبارکباد,sehat=صحت,bimar=بیمار,dawa=دوا,hospital=ہسپتال,bazaar=بازار,dukaan=دکان,gari=گاڑی,bus=بس,train=ٹرین,safar=سفر"
+);
+var DICT={};
+RAW.split(",").forEach(function(p){var k=p.indexOf("=");if(k>0)DICT[p.slice(0,k)]=p.slice(k+1)});
+
+function loadMine(){
+  var t="";
+  try{t=localStorage.getItem("ru_mine")||""}catch(e){}
+  $("mine").value=t;
+  applyMine(t);
+}
+var MINE={};
+function applyMine(t){
+  MINE={};
+  t.split(/\n/).forEach(function(l){var k=l.indexOf("=");if(k>0){var a=l.slice(0,k).trim().toLowerCase(),b=l.slice(k+1).trim();if(a&&b)MINE[a]=b}});
+}
+
+var CONS={b:"ب",p:"پ",t:"ت",j:"ج",c:"ک",d:"د",r:"ر",z:"ز",s:"س",f:"ف",q:"ق",k:"ک",g:"گ",l:"ل",m:"م",n:"ن",w:"و",v:"و",h:"ہ",y:"ی",x:"کس"};
+var DIG={chh:"چھ",kh:"خ",gh:"غ",sh:"ش",ch:"چ",th:"تھ",jh:"جھ",bh:"بھ",ph:"پھ",dh:"دھ",zh:"ژ"};
+function isVow(c){return "aeiou".indexOf(c)>=0}
+
+function rule(w){
+  var out="",i=0,n=w.length;
+  while(i<n){
+    var c=w[i],first=(i===0);
+    if(!isVow(c)){
+      var t3=w.substr(i,3),t2=w.substr(i,2);
+      if(DIG[t3]){out+=DIG[t3];i+=3;continue}
+      if(DIG[t2]){out+=DIG[t2];i+=2;continue}
+      if(w[i+1]===c){i++;continue} // double letter
+      out+=CONS[c]||c; i++; continue;
+    }
+    // vowels
+    var two=w.substr(i,2),last2=(i+2===n),last1=(i+1===n);
+    if(two==="aa"){out+=first?"آ":"ا";i+=2;continue}
+    if(two==="ai"||two==="ei"){out+=last2?"ے":(first?"ای":"ی");i+=2;continue}
+    if(two==="au"||two==="ou"){out+=first?"او":"و";i+=2;continue}
+    if(two==="ee"){out+=first?"ای":"ی";i+=2;continue}
+    if(two==="oo"){out+=first?"او":"و";i+=2;continue}
+    if(two==="ia"){out+=(first?"ا":"")+"یا";i+=2;continue}
+    if(c==="a"){out+=(first||last1)?"ا":"";i++;continue}
+    if(c==="e"){out+=first?"ا":(last1?"ے":"ی");i++;continue}
+    if(c==="i"){out+=first?"ا":(last1?"ی":"");i++;continue}
+    if(c==="o"){out+=first?"او":"و";i++;continue}
+    if(c==="u"){out+=first?"ا":(last1?"و":"");i++;continue}
+    i++;
+  }
+  return out;
+}
+
+var PUNCT={",":"،","?":"؟",";":"؛","."  :"۔"};
+var UD="۰۱۲۳۴۵۶۷۸۹";
+function convert(text){
+  var known=0,guess=0;
+  var res=text.replace(/([A-Za-z']+)|([0-9])|([,?;.])/g,function(m,word,digit,p){
+    if(word){
+      var lw=word.toLowerCase().replace(/'/g,"");
+      if(MINE[lw]){known++;return MINE[lw]}
+      if(DICT[lw]){known++;return DICT[lw]}
+      guess++;return rule(lw);
+    }
+    if(digit) return UD[+digit];
+    return PUNCT[p]||p;
+  });
+  return {text:res,known:known,guess:guess};
+}
+function update(){
+  var r=convert($("src").value);
+  $("dst").value=r.text;
+  var tot=r.known+r.guess;
+  $("stat").textContent=tot?(r.known+" of "+tot+" words matched from the word list"+(r.guess?"; "+r.guess+" guessed by sound, please check them.":".")):"";
+}
+$("src").addEventListener("input",update);
+$("copy").addEventListener("click",function(){
+  var v=$("dst").value; if(!v) return;
+  if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){$("copy").textContent="Copied!";setTimeout(function(){$("copy").textContent="Copy Urdu text"},1500)})}
+  else{$("dst").select();document.execCommand("copy")}
+});
+$("clear").addEventListener("click",function(){$("src").value="";$("dst").value="";$("stat").textContent=""});
+$("save").addEventListener("click",function(){
+  var t=$("mine").value;
+  try{localStorage.setItem("ru_mine",t)}catch(e){}
+  applyMine(t); update();
+});
+if(window.matchMedia("(max-width:640px)").matches){$("two").style.gridTemplateColumns="1fr"}
+loadMine();
+</script>
+</body>
+</html>

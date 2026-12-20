@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bijli Bill Calculator Pakistan: Estimate Your Electricity Bill from Units</title>
+<meta name="description" content="Free electricity bill calculator for Pakistan. Enter units consumed and your slab rates to estimate your bijli bill with fuel adjustment, GST, duty and TV fee.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Bijli Bill Calculator</div>
+<h1>Bijli Bill Calculator</h1>
+<p class="lead">Estimate your electricity bill from the units you used. Copy the slab rates and extra charges from your latest bill for the most accurate result.</p>
+
+<div class="card">
+  <label for="units">Units consumed (kWh)</label>
+  <input type="number" id="units" min="0" step="1" placeholder="e.g. 320" inputmode="numeric">
+
+  <h2>Slab rates (Rs per unit)</h2>
+  <p class="note">The rates below are <b>examples only</b>. Tariffs differ by company (LESCO, GEPCO, K-Electric and others) and by protected or unprotected status, and they change. Replace them with the rates printed on your bill.</p>
+  <table class="t" id="slabs">
+    <tr><th>Slab</th><th>Up to units</th><th>Rate (Rs/unit)</th></tr>
+  </table>
+  <div class="actions"><button class="sec" id="addslab">Add slab</button><button class="sec" id="rmslab">Remove last slab</button></div>
+
+  <h2>Other charges on your bill</h2>
+  <div class="row">
+    <div><label for="fpa">Fuel price adjustment (Rs/unit)</label><input type="number" id="fpa" step="any" value="0"></div>
+    <div><label for="qta">Quarterly adjustment (Rs/unit)</label><input type="number" id="qta" step="any" value="0"></div>
+    <div><label for="fix">Fixed / meter charges (Rs)</label><input type="number" id="fix" step="any" value="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="ed">Electricity duty (%)</label><input type="number" id="ed" step="any" value="1.5"></div>
+    <div><label for="gst">GST (%)</label><input type="number" id="gst" step="any" value="18"></div>
+    <div><label for="tv">PTV fee (Rs)</label><input type="number" id="tv" step="any" value="35"></div>
+  </div>
+  <div class="row">
+    <div><label for="arr">Arrears / other (Rs)</label><input type="number" id="arr" step="any" value="0"></div>
+    <div><label for="mode">Slab type</label>
+      <select id="mode">
+        <option value="incr">Incremental (each slab charged at its own rate)</option>
+        <option value="flat">Whole bill at the slab rate you fall in</option>
+      </select>
+    </div>
+  </div>
+  <div class="actions"><button id="calc">Calculate bill</button></div>
+
+  <div id="res" class="result" style="display:none">
+    <div class="kv"><span>Energy charges</span><b id="o_e"></b></div>
+    <div class="kv"><span>Fuel + quarterly adjustment</span><b id="o_f"></b></div>
+    <div class="kv"><span>Fixed charges</span><b id="o_x"></b></div>
+    <div class="kv"><span>Electricity duty</span><b id="o_d"></b></div>
+    <div class="kv"><span>GST</span><b id="o_g"></b></div>
+    <div class="kv"><span>PTV fee + other</span><b id="o_t"></b></div>
+    <div class="kv big"><span>Estimated bill</span><b id="o_tot"></b></div>
+    <div class="kv"><span>Average cost per unit</span><b id="o_avg"></b></div>
+  </div>
+  <div class="warn">Your real bill can differ because of meter reading dates, company-specific taxes, subsidies, installments and arrears. Treat this as an estimate.</div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>Understanding your bill</h2>
+  <h3>What are slabs?</h3><p>Slabs are usage bands, such as the first 100 units, 101 to 200 units and so on. Higher bands cost more per unit.</p>
+  <h3>What is the fuel price adjustment?</h3><p>A per-unit amount added or subtracted every month depending on fuel costs. You can see it on your bill.</p>
+  <h3>Why is my bill higher than the estimate?</h3><p>Check arrears, installments, late payment surcharge and extra taxes that apply to your connection.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+// Example defaults only
+var EX=[[100,7],[200,12],[300,20],[700,28],[1e9,35]];
+function addRow(upto,rate){
+  var t=$("slabs"), i=t.rows.length;
+  var r=t.insertRow(-1);
+  r.innerHTML='<td>'+i+'</td><td><input type="number" class="up" value="'+upto+'"></td><td><input type="number" class="rt" step="any" value="'+rate+'"></td>';
+}
+EX.forEach(function(e){addRow(e[0],e[1])});
+$("addslab").addEventListener("click",function(){addRow(1e9,0)});
+$("rmslab").addEventListener("click",function(){var t=$("slabs");if(t.rows.length>2)t.deleteRow(-1)});
+
+function n(id){return +$(id).value||0}
+function run(){
+  var u=n("units");
+  if(!(u>0)){$("res").style.display="none";return}
+  var rows=[].slice.call($("slabs").rows,1).map(function(r){return {up:+r.querySelector(".up").value||0,rt:+r.querySelector(".rt").value||0}});
+  rows.sort(function(a,b){return a.up-b.up});
+  var energy=0;
+  if($("mode").value==="incr"){
+    var prev=0;
+    for(var i=0;i<rows.length&&u>prev;i++){
+      var top=Math.min(u,rows[i].up);
+      if(top>prev){energy+=(top-prev)*rows[i].rt;prev=top}
+    }
+    if(u>prev&&rows.length){energy+=(u-prev)*rows[rows.length-1].rt}
+  } else {
+    var rate=rows.length?rows[rows.length-1].rt:0;
+    for(var j=0;j<rows.length;j++){if(u<=rows[j].up){rate=rows[j].rt;break}}
+    energy=u*rate;
+  }
+  var adj=u*(n("fpa")+n("qta"));
+  var fixed=n("fix");
+  var base=energy+adj+fixed;
+  var duty=energy*n("ed")/100;
+  var gst=(energy+adj+fixed+duty)*n("gst")/100;
+  var other=n("tv")+n("arr");
+  var total=base+duty+gst+other;
+  $("o_e").textContent="Rs "+fmt(energy);
+  $("o_f").textContent="Rs "+fmt(adj);
+  $("o_x").textContent="Rs "+fmt(fixed);
+  $("o_d").textContent="Rs "+fmt(duty);
+  $("o_g").textContent="Rs "+fmt(gst);
+  $("o_t").textContent="Rs "+fmt(other);
+  $("o_tot").textContent="Rs "+fmt(total);
+  $("o_avg").textContent="Rs "+fmt(total/u,2)+" per unit";
+  $("res").style.display="block";
+}
+$("calc").addEventListener("click",run);
+document.addEventListener("input",function(e){if($("res").style.display==="block")run()});
+</script>
+</body>
+</html>

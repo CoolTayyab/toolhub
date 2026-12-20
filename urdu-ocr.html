@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urdu &amp; English Image to Text (OCR): Extract Text from a Photo</title>
+<meta name="description" content="Free image to text converter for Urdu and English. Upload a photo or scan, and copy the text. Runs in your browser, nothing is uploaded.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Urdu OCR</div>
+<h1>Image to Text (Urdu &amp; English OCR)</h1>
+<p class="lead">Upload a photo of a page, notice or screenshot and copy the text out of it.</p>
+
+<div class="card">
+  <label for="file">Choose an image</label>
+  <input type="file" id="file" accept="image/*">
+  <div class="row">
+    <div>
+      <label for="lang">Language in the picture</label>
+      <select id="lang">
+        <option value="urd">Urdu</option>
+        <option value="eng">English</option>
+        <option value="urd+eng">Urdu + English</option>
+      </select>
+    </div>
+  </div>
+  <p><img id="pv" class="preview" alt="Selected image" style="display:none;max-height:260px"></p>
+  <div class="actions"><button id="go" disabled>Extract text</button></div>
+  <div id="prog" class="note" style="margin-top:10px"></div>
+  <progress id="bar" max="100" value="0" style="width:100%;display:none"></progress>
+
+  <label for="out">Extracted text</label>
+  <textarea id="out" style="min-height:200px" dir="auto"></textarea>
+  <div class="actions"><button id="copy" class="sec">Copy text</button><button id="txt" class="sec">Download .txt</button></div>
+  <div class="warn">The first run downloads the OCR engine and language data (a few MB), so it can take a little while. Urdu script (Nastaliq) is hard for any OCR: clear, straight, well-lit images work best, and you should always proofread the result.</div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>Tips for good results</h2>
+  <ul>
+    <li>Hold the camera straight above the page, with even light and no shadows.</li>
+    <li>Crop out borders and pictures before uploading.</li>
+    <li>Printed text works much better than handwriting.</li>
+    <li>For mixed pages choose "Urdu + English".</li>
+  </ul>
+  <h3>Is my image uploaded to a server?</h3>
+  <p>No. The text recognition runs inside your browser. Only the open-source OCR engine and its language files are downloaded.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+var imgFile=null;
+$("file").addEventListener("change",function(){
+  imgFile=this.files[0]; if(!imgFile) return;
+  var u=URL.createObjectURL(imgFile);
+  $("pv").src=u; $("pv").style.display="block";
+  $("go").disabled=false; $("prog").textContent="";
+});
+$("go").addEventListener("click",async function(){
+  if(!imgFile) return;
+  if(typeof Tesseract==="undefined"){$("prog").textContent="The OCR engine could not be loaded. Check your internet connection and reload.";return}
+  $("go").disabled=true; $("bar").style.display="block"; $("bar").value=0; $("out").value="";
+  try{
+    var r=await Tesseract.recognize(imgFile,$("lang").value,{
+      logger:function(m){
+        if(m.status){
+          $("prog").textContent=m.status.replace(/_/g," ")+(m.progress?" "+Math.round(m.progress*100)+"%":"");
+          if(m.progress!=null) $("bar").value=Math.round(m.progress*100);
+        }
+      }
+    });
+    $("out").value=r.data.text.trim();
+    $("prog").textContent=r.data.text.trim()?"Done. Please proofread the text.":"No text was found. Try a clearer or better-cropped image.";
+  }catch(e){
+    $("prog").textContent="Something went wrong: "+(e.message||e);
+  }finally{
+    $("go").disabled=false; $("bar").style.display="none";
+  }
+});
+$("copy").addEventListener("click",function(){
+  var v=$("out").value; if(!v) return;
+  if(navigator.clipboard) navigator.clipboard.writeText(v); else {$("out").select();document.execCommand("copy")}
+});
+$("txt").addEventListener("click",function(){
+  var v=$("out").value; if(!v) return;
+  var b=new Blob([v],{type:"text/plain;charset=utf-8"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download="extracted-text.txt"; a.click();
+});
+</script>
+</body>
+</html>

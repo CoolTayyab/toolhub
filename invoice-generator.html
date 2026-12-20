@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Invoice Generator: Make a Professional Invoice and Save as PDF</title>
+<meta name="description" content="Free online invoice generator. Add your business, client and items, apply tax and discount, then print or save your invoice as a PDF. No sign-up.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .inv{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:28px;font-size:.92rem}
+  .inv h2{margin:0;font-size:1.8rem;letter-spacing:2px;color:#0f766e}
+  .inv table{width:100%;border-collapse:collapse;margin-top:18px}
+  .inv th{background:#0f766e;color:#fff;text-align:left;padding:8px}
+  .inv td{padding:8px;border-bottom:1px solid #e3e7ef}
+  .inv .r{text-align:right}
+  .inv .tot td{border:0;padding:4px 8px}
+  .inv .grand td{font-weight:800;font-size:1.05rem;border-top:2px solid #0f766e}
+  .inv .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:14px}
+  .inv pre{font-family:inherit;white-space:pre-wrap;margin:2px 0}
+  @media print{
+    header.site,footer.site,.noprint,.ad,#related,.crumbs,h1.pg,p.lead{display:none!important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .inv{border:0;padding:0}
+    #prevcard{border:0;padding:0;margin:0}
+  }
+</style>
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs noprint"><a href="index.html">Home</a> / Invoice Generator</div>
+<h1 class="pg">Free Invoice Generator</h1>
+<p class="lead">Fill in the details, check the preview, then press Print and choose "Save as PDF".</p>
+
+<div class="card noprint">
+  <div class="row">
+    <div><label for="from">Your business name</label><input type="text" id="from" placeholder="Your name or company"></div>
+    <div><label for="fromaddr">Your address / contact</label><textarea id="fromaddr" style="min-height:70px" placeholder="Address, phone, email"></textarea></div>
+  </div>
+  <div class="row">
+    <div><label for="to">Bill to (client)</label><input type="text" id="to" placeholder="Client name"></div>
+    <div><label for="toaddr">Client address / contact</label><textarea id="toaddr" style="min-height:70px"></textarea></div>
+  </div>
+  <div class="row">
+    <div><label for="no">Invoice number</label><input type="text" id="no" value="INV-001"></div>
+    <div><label for="dt">Invoice date</label><input type="date" id="dt"></div>
+    <div><label for="due">Due date</label><input type="date" id="due"></div>
+    <div><label for="cur">Currency</label>
+      <select id="cur"><option>Rs</option><option>$</option><option>£</option><option>€</option><option>AED</option><option>SAR</option></select>
+    </div>
+  </div>
+
+  <h2>Items</h2>
+  <table class="t" id="items"><tr><th>Description</th><th style="width:90px">Qty</th><th style="width:130px">Rate</th><th style="width:40px"></th></tr></table>
+  <div class="actions"><button class="sec" id="addItem">Add item</button></div>
+
+  <div class="row">
+    <div><label for="tax">Tax (%)</label><input type="number" id="tax" value="0" min="0" step="any"></div>
+    <div><label for="disc">Discount (%)</label><input type="number" id="disc" value="0" min="0" step="any"></div>
+    <div><label for="ship">Extra charges</label><input type="number" id="ship" value="0" min="0" step="any"></div>
+  </div>
+  <label for="notes">Notes / payment details</label>
+  <textarea id="notes" style="min-height:80px" placeholder="Bank account, Easypaisa/JazzCash number, thank-you note"></textarea>
+  <div class="actions"><button id="print">Print / Save as PDF</button></div>
+</div>
+
+<div class="card" id="prevcard">
+  <div class="inv" id="inv">
+    <div class="meta" style="margin-top:0">
+      <div>
+        <h2>INVOICE</h2>
+        <div style="margin-top:10px"><b id="p_from"></b><pre id="p_fromaddr"></pre></div>
+      </div>
+      <div style="text-align:right">
+        <div><b>Invoice #:</b> <span id="p_no"></span></div>
+        <div><b>Date:</b> <span id="p_dt"></span></div>
+        <div><b>Due:</b> <span id="p_due"></span></div>
+      </div>
+    </div>
+    <div style="margin-top:18px"><b>Bill to</b><div id="p_to"></div><pre id="p_toaddr"></pre></div>
+    <table id="p_items"></table>
+    <table class="tot" style="width:50%;margin-left:auto" id="p_tot"></table>
+    <div style="margin-top:18px"><b>Notes</b><pre id="p_notes"></pre></div>
+  </div>
+</div>
+
+<div class="ad">Ad space</div>
+<section class="card faq noprint">
+  <h2>Invoice tips</h2>
+  <h3>How do I save as PDF?</h3><p>Press Print / Save as PDF, then choose "Save as PDF" as the destination in your browser's print window.</p>
+  <h3>Is my data stored?</h3><p>No. Nothing is uploaded or saved. Reloading the page clears it.</p>
+</section>
+<div id="related" class="noprint"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+function addItem(d,q,r){
+  var t=$("items"), row=t.insertRow(-1);
+  row.innerHTML='<td><input type="text" class="d" value="'+d+'"></td><td><input type="number" class="q" value="'+q+'" min="0" step="any"></td><td><input type="number" class="r" value="'+r+'" min="0" step="any"></td><td><button class="sec" style="padding:4px 8px" title="Remove">x</button></td>';
+  row.querySelector("button").addEventListener("click",function(){if($("items").rows.length>2){t.deleteRow(row.rowIndex);render()}});
+}
+addItem("Service or product",1,0);
+$("addItem").addEventListener("click",function(){addItem("",1,0);});
+var today=new Date().toISOString().slice(0,10);
+$("dt").value=today;
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function render(){
+  var cur=$("cur").value;
+  $("p_from").textContent=$("from").value||"Your business name";
+  $("p_fromaddr").textContent=$("fromaddr").value;
+  $("p_to").textContent=$("to").value||"Client name";
+  $("p_toaddr").textContent=$("toaddr").value;
+  $("p_no").textContent=$("no").value;
+  $("p_dt").textContent=$("dt").value;
+  $("p_due").textContent=$("due").value||"On receipt";
+  $("p_notes").textContent=$("notes").value;
+  var sub=0, html='<tr><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>';
+  [].slice.call($("items").rows,1).forEach(function(r){
+    var d=r.querySelector(".d").value, q=+r.querySelector(".q").value||0, rt=+r.querySelector(".r").value||0, a=q*rt;
+    sub+=a;
+    html+='<tr><td>'+esc(d)+'</td><td class="r">'+q+'</td><td class="r">'+cur+' '+fmt(rt,2)+'</td><td class="r">'+cur+' '+fmt(a,2)+'</td></tr>';
+  });
+  $("p_items").innerHTML=html;
+  var disc=sub*(+$("disc").value||0)/100, after=sub-disc, tax=after*(+$("tax").value||0)/100, ship=+$("ship").value||0, total=after+tax+ship;
+  var t='<tr class="tot"><td>Subtotal</td><td class="r">'+cur+' '+fmt(sub,2)+'</td></tr>';
+  if(disc) t+='<tr class="tot"><td>Discount</td><td class="r">- '+cur+' '+fmt(disc,2)+'</td></tr>';
+  if(tax) t+='<tr class="tot"><td>Tax</td><td class="r">'+cur+' '+fmt(tax,2)+'</td></tr>';
+  if(ship) t+='<tr class="tot"><td>Extra charges</td><td class="r">'+cur+' '+fmt(ship,2)+'</td></tr>';
+  t+='<tr class="tot grand"><td>Total</td><td class="r">'+cur+' '+fmt(total,2)+'</td></tr>';
+  $("p_tot").innerHTML=t;
+}
+document.addEventListener("input",render);
+$("cur").addEventListener("change",render);
+$("print").addEventListener("click",function(){render();window.print()});
+render();
+</script>
+</body>
+</html>

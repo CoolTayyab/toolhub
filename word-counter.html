@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Counter &amp; Character Counter: Words, Sentences, Reading Time</title>
+<meta name="description" content="Free online word counter and character counter. Count words, characters with and without spaces, sentences, paragraphs and reading time. Works for English and Urdu text.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Word Counter</div>
+<h1>Word &amp; Character Counter</h1>
+<p class="lead">Paste or type your text to count words, characters, sentences, paragraphs and reading time. Works with English and Urdu.</p>
+
+<div class="card">
+  <textarea id="t" style="min-height:220px" placeholder="Type or paste your text here..."></textarea>
+  <div class="row" style="margin-top:12px">
+    <div class="result"><div class="note">Words</div><b id="c_w" style="font-size:1.5rem">0</b></div>
+    <div class="result"><div class="note">Characters</div><b id="c_c" style="font-size:1.5rem">0</b></div>
+    <div class="result"><div class="note">No spaces</div><b id="c_n" style="font-size:1.5rem">0</b></div>
+    <div class="result"><div class="note">Sentences</div><b id="c_s" style="font-size:1.5rem">0</b></div>
+    <div class="result"><div class="note">Paragraphs</div><b id="c_p" style="font-size:1.5rem">0</b></div>
+    <div class="result"><div class="note">Reading time</div><b id="c_r" style="font-size:1.5rem">0 min</b></div>
+  </div>
+  <div class="actions">
+    <button id="up" class="sec">UPPERCASE</button>
+    <button id="lo" class="sec">lowercase</button>
+    <button id="ti" class="sec">Title Case</button>
+    <button id="sp" class="sec">Remove extra spaces</button>
+    <button id="cl" class="sec">Clear</button>
+  </div>
+  <h3>Most used words</h3>
+  <div id="kw" class="note">Start typing to see your most used words.</div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>Questions</h2>
+  <h3>How is reading time worked out?</h3><p>We assume about 200 words per minute for silent reading and 130 for speaking aloud.</p>
+  <h3>Does it work for Urdu?</h3><p>Yes. Words are counted by spaces, which suits Urdu and English text.</p>
+  <h3>Is my text saved?</h3><p>No. It stays in your browser.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+var STOP={the:1,a:1,an:1,and:1,or:1,of:1,to:1,in:1,is:1,it:1,on:1,for:1,that:1,this:1,with:1,as:1,at:1,by:1,be:1,are:1,was:1,were:1};
+function count(){
+  var s=$("t").value;
+  var words=s.trim()?s.trim().split(/\s+/):[];
+  var sentences=(s.match(/[^.!?۔؟]+[.!?۔؟]+|[^.!?۔؟]+$/g)||[]).filter(function(x){return x.trim()}).length;
+  var paras=s.split(/\n\s*\n/).filter(function(x){return x.trim()}).length;
+  $("c_w").textContent=fmt(words.length);
+  $("c_c").textContent=fmt(s.length);
+  $("c_n").textContent=fmt(s.replace(/\s/g,"").length);
+  $("c_s").textContent=fmt(sentences);
+  $("c_p").textContent=fmt(paras);
+  var mins=words.length/200;
+  $("c_r").textContent=mins<1?(words.length?Math.max(1,Math.round(mins*60))+" sec":"0 min"):mins.toFixed(1)+" min";
+  var freq={};
+  words.forEach(function(w){
+    w=w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"");
+    if(w.length<3||STOP[w]) return;
+    freq[w]=(freq[w]||0)+1;
+  });
+  var top=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]}).slice(0,8);
+  $("kw").textContent=top.length?top.map(function(w){return w+" ("+freq[w]+")"}).join(", "):"Start typing to see your most used words.";
+}
+$("t").addEventListener("input",count);
+$("up").addEventListener("click",function(){$("t").value=$("t").value.toUpperCase();count()});
+$("lo").addEventListener("click",function(){$("t").value=$("t").value.toLowerCase();count()});
+$("ti").addEventListener("click",function(){$("t").value=$("t").value.toLowerCase().replace(/(^|\s)(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()});count()});
+$("sp").addEventListener("click",function(){$("t").value=$("t").value.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();count()});
+$("cl").addEventListener("click",function(){$("t").value="";count()});
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zakat Calculator: Cash, Gold, Silver and Business (Nisab 2.5%)</title>
+<meta name="description" content="Free Zakat calculator. Add your cash, gold, silver, shares and business stock, subtract debts, check nisab and see the 2.5% Zakat you owe.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Zakat Calculator</div>
+<h1>Zakat Calculator</h1>
+<p class="lead">Add up what you own for one lunar year, subtract debts, and see whether Zakat is due and how much.</p>
+
+<div class="card">
+  <h2 style="margin-top:0">Today's metal rates</h2>
+  <div class="row">
+    <div><label for="gr">Gold rate per tola (Rs)</label><input type="number" id="gr" min="0" step="any"></div>
+    <div><label for="sr">Silver rate per tola (Rs)</label><input type="number" id="sr" min="0" step="any"></div>
+    <div><label for="nb">Nisab based on</label>
+      <select id="nb">
+        <option value="silver">Silver, 52.5 tola (commonly used)</option>
+        <option value="gold">Gold, 7.5 tola</option>
+      </select>
+    </div>
+  </div>
+
+  <h2>Your wealth</h2>
+  <div class="row">
+    <div><label for="cash">Cash in hand and bank (Rs)</label><input type="number" id="cash" min="0" step="any" value="0"></div>
+    <div><label for="gt">Gold you own (tola)</label><input type="number" id="gt" min="0" step="any" value="0"></div>
+    <div><label for="st">Silver you own (tola)</label><input type="number" id="st" min="0" step="any" value="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="biz">Business stock for sale (Rs)</label><input type="number" id="biz" min="0" step="any" value="0"></div>
+    <div><label for="inv">Shares / investments (Rs)</label><input type="number" id="inv" min="0" step="any" value="0"></div>
+    <div><label for="rec">Money owed to you, expected back (Rs)</label><input type="number" id="rec" min="0" step="any" value="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="oth">Other zakatable assets (Rs)</label><input type="number" id="oth" min="0" step="any" value="0"></div>
+    <div><label for="debt">Debts and bills due now (Rs)</label><input type="number" id="debt" min="0" step="any" value="0"></div>
+  </div>
+  <div class="actions"><button id="calc">Calculate Zakat</button></div>
+
+  <div id="res" class="result" style="display:none">
+    <div class="kv"><span>Total zakatable assets</span><b id="o_assets"></b></div>
+    <div class="kv"><span>Minus debts due</span><b id="o_debt"></b></div>
+    <div class="kv"><span>Net wealth</span><b id="o_net"></b></div>
+    <div class="kv"><span>Nisab (minimum)</span><b id="o_nisab"></b></div>
+    <div class="kv big"><span>Zakat due (2.5%)</span><b id="o_zakat"></b></div>
+    <div id="o_msg" class="note" style="margin-top:8px"></div>
+  </div>
+  <div class="warn">This tool is a helper, not a fatwa. Rules differ between schools of thought (for example on jewellery worn, and on which metal sets nisab). Please ask a trusted scholar for your situation. In Pakistan the government may also deduct Zakat from some bank balances on the 1st of Ramadan; count that when you pay.</div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>Zakat basics</h2>
+  <h3>What is nisab?</h3><p>The minimum wealth after which Zakat becomes due: 7.5 tola of gold or 52.5 tola of silver in value. Many scholars use silver because it helps more people in need.</p>
+  <h3>How much is Zakat?</h3><p>2.5 percent (one-fortieth) of your net zakatable wealth held for one lunar year.</p>
+  <h3>What should I include?</h3><p>Cash, bank savings, gold and silver, business stock, shares held for trade and money owed to you that you expect to receive. Subtract debts due now.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+function n(id){return +$(id).value||0}
+function run(){
+  var gr=n("gr"), sr=n("sr");
+  var nisab = $("nb").value==="silver" ? 52.5*sr : 7.5*gr;
+  var assets=n("cash")+n("gt")*gr+n("st")*sr+n("biz")+n("inv")+n("rec")+n("oth");
+  var net=assets-n("debt");
+  $("o_assets").textContent="Rs "+fmt(assets);
+  $("o_debt").textContent="Rs "+fmt(n("debt"));
+  $("o_net").textContent="Rs "+fmt(net);
+  if(!(nisab>0)){
+    $("o_nisab").textContent="Enter the metal rate";
+    $("o_zakat").textContent="-";
+    $("o_msg").textContent="Enter today's "+($("nb").value==="silver"?"silver":"gold")+" rate per tola so the nisab can be worked out.";
+  } else {
+    $("o_nisab").textContent="Rs "+fmt(nisab);
+    if(net>=nisab){
+      $("o_zakat").textContent="Rs "+fmt(net*0.025);
+      $("o_msg").textContent="Your net wealth is at or above nisab, so Zakat is due if you have held it for a full lunar year.";
+    } else {
+      $("o_zakat").textContent="Rs 0";
+      $("o_msg").textContent="Your net wealth is below nisab, so Zakat is not due on it right now.";
+    }
+  }
+  $("res").style.display="block";
+}
+$("calc").addEventListener("click",run);
+document.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",function(){if($("res").style.display==="block")run()})});
+</script>
+</body>
+</html>

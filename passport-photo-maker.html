@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passport &amp; CNIC Photo Maker: Crop to 35x45mm and Print a Photo Sheet</title>
+<meta name="description" content="Free passport, CNIC and visa photo maker. Crop your picture to 35x45mm or 2x2 inch, pick a background colour and download a ready-to-print 4x6 or A4 sheet.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Passport Photo Maker</div>
+<h1>Passport &amp; CNIC Photo Maker</h1>
+<p class="lead">Crop your picture to the right size, choose a background colour and download a printable sheet with many copies.</p>
+
+<div class="card">
+  <label for="file">Choose a photo of your face</label>
+  <input type="file" id="file" accept="image/*">
+
+  <div id="ui" style="display:none">
+    <div class="row">
+      <div>
+        <label for="preset">Photo size</label>
+        <select id="preset">
+          <option value="35x45">Passport / CNIC / Schengen, 35 x 45 mm</option>
+          <option value="51x51">US visa, 2 x 2 inch (51 x 51 mm)</option>
+          <option value="40x50">India style, 40 x 50 mm</option>
+          <option value="30x40">Small ID, 30 x 40 mm</option>
+          <option value="25x35">Mini ID, 25 x 35 mm</option>
+        </select>
+      </div>
+      <div>
+        <label for="bg">Background colour</label>
+        <input type="color" id="bg" value="#ffffff" style="width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
+      </div>
+      <div>
+        <label for="sheet">Print sheet</label>
+        <select id="sheet">
+          <option value="4x6">4 x 6 inch (photo shop)</option>
+          <option value="a4">A4 paper</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:18px;margin-top:14px;align-items:start" id="layout">
+      <div>
+        <canvas id="cv" style="width:100%;touch-action:none;cursor:grab"></canvas>
+        <div class="note">Drag the photo to position your face.</div>
+      </div>
+      <div>
+        <label for="zoom">Zoom: <span id="zv">100</span>%</label>
+        <input type="range" id="zoom" min="50" max="300" value="100">
+        <label for="bright">Brightness: <span id="bv">100</span>%</label>
+        <input type="range" id="bright" min="70" max="140" value="100">
+        <div class="actions">
+          <button id="dlOne">Download single photo</button>
+          <button id="dlSheet" class="sec">Download print sheet</button>
+          <button id="reset" class="sec">Reset</button>
+        </div>
+        <div class="warn">Tip: keep your face straight, eyes open, head about 70 to 80 percent of the frame. For official use, take the photo against a plain light wall. This tool does not remove backgrounds; if yours is not plain, pick a photo with a plain background.</div>
+        <div id="meta" class="note"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>Photo size guide</h2>
+  <h3>What size is a Pakistani passport or CNIC photo?</h3>
+  <p>35 x 45 mm with a plain light background is the common size. Always confirm the current rule on the official NADRA or passport office website before printing.</p>
+  <h3>What quality is the download?</h3>
+  <p>Photos are made at 300 dpi, the standard for printing. Your 4x6 sheet can go straight to any photo shop.</p>
+  <h3>Is my photo uploaded?</h3>
+  <p>No. Cropping and layout happen inside your browser.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var DPI=300, img=null, fileName="photo";
+  var zoom=1, ox=0, oy=0; // ox, oy as fraction of frame size
+  var cv=$("cv"), ctx=cv.getContext("2d");
+  var dragging=false, lx=0, ly=0;
+
+  function mm2px(mm){return Math.round(mm/25.4*DPI)}
+  function dims(){var p=$("preset").value.split("x");return {w:mm2px(+p[0]),h:mm2px(+p[1]),mw:+p[0],mh:+p[1]}}
+
+  function draw(c,w,h,previewScale){
+    var x=c.getContext("2d");
+    c.width=w; c.height=h;
+    x.fillStyle=$("bg").value; x.fillRect(0,0,w,h);
+    if(!img) return;
+    var base=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+    var s=base*zoom;
+    var dw=img.naturalWidth*s, dh=img.naturalHeight*s;
+    var dx=(w-dw)/2+ox*w, dy=(h-dh)/2+oy*h;
+    x.filter="brightness("+$("bright").value+"%)";
+    x.imageSmoothingQuality="high";
+    x.drawImage(img,dx,dy,dw,dh);
+    x.filter="none";
+  }
+
+  function refresh(){
+    var d=dims();
+    // preview canvas keeps true pixel size; CSS scales it
+    draw(cv,d.w,d.h);
+    $("meta").textContent="Output: "+d.mw+" x "+d.mh+" mm, "+d.w+" x "+d.h+" px at "+DPI+" dpi";
+  }
+
+  $("file").addEventListener("change",function(){
+    var f=this.files[0]; if(!f) return;
+    fileName=f.name.replace(/\.[^.]+$/,"")||"photo";
+    var im=new Image();
+    im.onload=function(){img=im;zoom=1;ox=0;oy=0;$("zoom").value=100;$("zv").textContent=100;$("ui").style.display="block";refresh()};
+    im.src=URL.createObjectURL(f);
+  });
+
+  ["preset","bg","bright"].forEach(function(id){
+    $(id).addEventListener("input",function(){ if(id==="bright") $("bv").textContent=$("bright").value; refresh(); });
+  });
+  $("zoom").addEventListener("input",function(){zoom=$("zoom").value/100;$("zv").textContent=$("zoom").value;refresh()});
+  $("reset").addEventListener("click",function(){zoom=1;ox=0;oy=0;$("zoom").value=100;$("zv").textContent=100;$("bright").value=100;$("bv").textContent=100;refresh()});
+
+  // dragging
+  cv.addEventListener("pointerdown",function(e){dragging=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
+  cv.addEventListener("pointermove",function(e){
+    if(!dragging) return;
+    var r=cv.getBoundingClientRect();
+    ox+=(e.clientX-lx)/r.width; oy+=(e.clientY-ly)/r.height;
+    lx=e.clientX; ly=e.clientY; refresh();
+  });
+  cv.addEventListener("pointerup",function(){dragging=false;cv.style.cursor="grab"});
+  cv.addEventListener("pointercancel",function(){dragging=false});
+
+  function download(canvas,name){
+    canvas.toBlob(function(b){
+      var a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+    },"image/jpeg",0.95);
+  }
+
+  $("dlOne").addEventListener("click",function(){
+    var d=dims(), c=document.createElement("canvas"); draw(c,d.w,d.h); download(c,fileName+"-photo.jpg");
+  });
+
+  $("dlSheet").addEventListener("click",function(){
+    var d=dims(), single=document.createElement("canvas"); draw(single,d.w,d.h);
+    var SW,SH;
+    if($("sheet").value==="4x6"){SW=1200;SH=1800}else{SW=2480;SH=3508}
+    var gap=mm2px(2), margin=mm2px(5);
+    var cols=Math.max(1,Math.floor((SW-2*margin+gap)/(d.w+gap)));
+    var rows=Math.max(1,Math.floor((SH-2*margin+gap)/(d.h+gap)));
+    var gw=cols*d.w+(cols-1)*gap, gh=rows*d.h+(rows-1)*gap;
+    var sx=(SW-gw)/2, sy=(SH-gh)/2;
+    var sc=document.createElement("canvas"); sc.width=SW; sc.height=SH;
+    var x=sc.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,SW,SH);
+    for(var r=0;r<rows;r++)for(var k=0;k<cols;k++){
+      var px=sx+k*(d.w+gap), py=sy+r*(d.h+gap);
+      x.drawImage(single,px,py);
+      x.strokeStyle="#bbb"; x.lineWidth=1; x.strokeRect(px+.5,py+.5,d.w-1,d.h-1);
+    }
+    download(sc,fileName+"-sheet-"+cols*rows+"-photos.jpg");
+  });
+
+  if(window.matchMedia("(max-width:640px)").matches){
+    $("layout").style.gridTemplateColumns="1fr";
+  }
+})();
+</script>
+</body>
+</html>

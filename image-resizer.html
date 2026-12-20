@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image Resizer: Make Image Bigger or Smaller, Compress to 20KB, 50KB, 100KB</title>
+<meta name="description" content="Free image resizer. Enlarge or shrink photos by pixels or percent and compress to an exact size like 20KB, 50KB or 100KB for online forms. Works in your browser.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Image Resizer</div>
+<h1>Image Resizer: Bigger, Smaller or Exact KB</h1>
+<p class="lead">Resize any photo by pixels or percent, enlarge it, or compress it to a target size such as 20KB, 50KB or 100KB for job and admission forms.</p>
+
+<div class="card">
+  <label for="file">Choose an image (JPG, PNG, WebP)</label>
+  <input type="file" id="file" accept="image/*">
+  <div id="info" class="note" style="margin-top:8px"></div>
+
+  <div id="controls" style="display:none">
+    <label for="mode">Resize by</label>
+    <select id="mode">
+      <option value="px">Width and height (pixels)</option>
+      <option value="pct">Percent (50% = half, 200% = double)</option>
+    </select>
+
+    <div id="pxbox" class="row">
+      <div><label for="w">Width (px)</label><input type="number" id="w" min="1"></div>
+      <div><label for="h">Height (px)</label><input type="number" id="h" min="1"></div>
+    </div>
+    <div id="pctbox" style="display:none">
+      <label for="pct">Scale: <span id="pctv">100</span>%</label>
+      <input type="range" id="pct" min="10" max="400" value="100">
+    </div>
+    <label><input type="checkbox" id="lock" checked> Keep aspect ratio</label>
+
+    <div class="row">
+      <div>
+        <label for="fmt">Save as</label>
+        <select id="fmt">
+          <option value="image/jpeg">JPG</option>
+          <option value="image/png">PNG</option>
+          <option value="image/webp">WebP</option>
+        </select>
+      </div>
+      <div>
+        <label for="q">Quality: <span id="qv">90</span>%</label>
+        <input type="range" id="q" min="30" max="100" value="90">
+      </div>
+      <div>
+        <label for="kb">Target size in KB (optional)</label>
+        <input type="number" id="kb" min="5" placeholder="e.g. 50">
+      </div>
+    </div>
+    <div class="actions">
+      <button id="go">Resize image</button>
+      <button class="sec" data-kb="20">20 KB</button>
+      <button class="sec" data-kb="50">50 KB</button>
+      <button class="sec" data-kb="100">100 KB</button>
+      <button class="sec" data-kb="200">200 KB</button>
+    </div>
+  </div>
+</div>
+
+<div id="out" class="card" style="display:none">
+  <h2 style="margin-top:0">Result</h2>
+  <div id="outinfo" class="note"></div>
+  <p><img id="prev" class="preview" alt="Resized image preview"></p>
+  <div class="actions"><a id="dl" class="btn" download>Download image</a></div>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>How to resize an image</h2>
+  <ol>
+    <li>Choose your photo.</li>
+    <li>Pick new width and height, or a percent. Use more than 100% to make it bigger.</li>
+    <li>For forms with a size limit, tap 20 KB, 50 KB or 100 KB, or type your own number.</li>
+    <li>Press Resize and download.</li>
+  </ol>
+  <h3>Can I make an image bigger?</h3>
+  <p>Yes. Enter larger pixels or a percent above 100. Enlarging uses smooth scaling, but a very small photo cannot gain real detail, so expect some softness.</p>
+  <h3>How does compressing to 50KB work?</h3>
+  <p>The tool lowers the JPG or WebP quality step by step, and shrinks the pixels slightly if needed, until the file fits your limit.</p>
+  <h3>Why not PNG for small sizes?</h3>
+  <p>PNG cannot be compressed by quality. If you set a KB target while PNG is chosen, the tool saves a JPG instead.</p>
+  <h3>Are my photos uploaded?</h3>
+  <p>No. Everything happens inside your browser.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  var img=null, ow=0, oh=0, file=null, outUrl=null;
+  var $f=$("file");
+
+  $f.addEventListener("change",function(){
+    file=$f.files[0]; if(!file) return;
+    var url=URL.createObjectURL(file);
+    var im=new Image();
+    im.onload=function(){
+      img=im; ow=im.naturalWidth; oh=im.naturalHeight;
+      $("w").value=ow; $("h").value=oh;
+      $("info").textContent="Original: "+ow+" x "+oh+" px, "+(file.size/1024).toFixed(1)+" KB";
+      $("controls").style.display="block";
+      $("out").style.display="none";
+    };
+    im.onerror=function(){$("info").textContent="Could not read this image."};
+    im.src=url;
+  });
+
+  $("mode").addEventListener("change",function(){
+    var px=$("mode").value==="px";
+    $("pxbox").style.display=px?"grid":"none";
+    $("pctbox").style.display=px?"none":"block";
+  });
+  $("pct").addEventListener("input",function(){
+    $("pctv").textContent=$("pct").value;
+  });
+  $("q").addEventListener("input",function(){$("qv").textContent=$("q").value});
+
+  $("w").addEventListener("input",function(){
+    if($("lock").checked && ow){ $("h").value=Math.max(1,Math.round($("w").value*oh/ow)); }
+  });
+  $("h").addEventListener("input",function(){
+    if($("lock").checked && oh){ $("w").value=Math.max(1,Math.round($("h").value*ow/oh)); }
+  });
+
+  document.querySelectorAll("button[data-kb]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $("kb").value=b.getAttribute("data-kb");
+      run();
+    });
+  });
+  $("go").addEventListener("click",run);
+
+  // High quality scaling: step down/up by at most 2x per pass
+  function scaleTo(src,tw,th){
+    var cw=src.width||src.naturalWidth, ch=src.height||src.naturalHeight;
+    var cur=src;
+    while(cw!==tw || ch!==th){
+      var nw=tw>cw?Math.min(tw,cw*2):Math.max(tw,Math.ceil(cw/2));
+      var nh=th>ch?Math.min(th,ch*2):Math.max(th,Math.ceil(ch/2));
+      var c=document.createElement("canvas"); c.width=nw; c.height=nh;
+      var x=c.getContext("2d"); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
+      x.drawImage(cur,0,0,nw,nh);
+      cur=c; cw=nw; ch=nh;
+    }
+    if(cur===src){ // same size: copy
+      var c2=document.createElement("canvas"); c2.width=tw; c2.height=th;
+      c2.getContext("2d").drawImage(src,0,0,tw,th); cur=c2;
+    }
+    return cur;
+  }
+
+  function toBlob(canvas,type,q){
+    return new Promise(function(res){canvas.toBlob(res,type,q)});
+  }
+
+  function flatten(canvas,type){
+    if(type!=="image/jpeg") return canvas;
+    var c=document.createElement("canvas"); c.width=canvas.width; c.height=canvas.height;
+    var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(canvas,0,0);
+    return c;
+  }
+
+  async function run(){
+    if(!img) return;
+    var tw,th;
+    if($("mode").value==="px"){
+      tw=Math.max(1,Math.round(+$("w").value)); th=Math.max(1,Math.round(+$("h").value));
+    } else {
+      var p=+$("pct").value/100; tw=Math.max(1,Math.round(ow*p)); th=Math.max(1,Math.round(oh*p));
+    }
+    if(tw*th>64e6){ alert("That size is too large for a browser (over 64 megapixels). Please choose a smaller size."); return; }
+    var type=$("fmt").value, q=+$("q").value/100, kb=+$("kb").value;
+    var note="";
+    if(kb>0 && type==="image/png"){ type="image/jpeg"; $("fmt").value="image/jpeg"; note=" (switched to JPG so the size limit can be met)"; }
+
+    $("go").disabled=true; $("go").textContent="Working...";
+    try{
+      var blob, cw=tw, ch=th, qq=q;
+      var base=scaleTo(img,cw,ch);
+      var cv=flatten(base,type);
+      blob=await toBlob(cv,type,qq);
+
+      if(kb>0 && type!=="image/png"){
+        var limit=kb*1024, tries=0;
+        while(blob && blob.size>limit && tries<12){
+          // binary search quality between 0.05 and current
+          var lo=0.05, hi=qq, best=null;
+          for(var i=0;i<8;i++){
+            var mid=(lo+hi)/2;
+            var b=await toBlob(cv,type,mid);
+            if(b.size<=limit){best=b; lo=mid;} else {hi=mid;}
+          }
+          if(best){ blob=best; break; }
+          // still too big at lowest quality: shrink pixels by 10%
+          cw=Math.max(16,Math.round(cw*0.9)); ch=Math.max(16,Math.round(ch*0.9));
+          cv=flatten(scaleTo(img,cw,ch),type);
+          qq=0.8; tries++;
+          blob=await toBlob(cv,type,qq);
+        }
+      }
+
+      if(outUrl) URL.revokeObjectURL(outUrl);
+      outUrl=URL.createObjectURL(blob);
+      $("prev").src=outUrl;
+      var ext=type==="image/jpeg"?"jpg":type==="image/webp"?"webp":"png";
+      var name=(file.name.replace(/\.[^.]+$/,"")||"image")+"-resized."+ext;
+      $("dl").href=outUrl; $("dl").setAttribute("download",name);
+      var msg="New size: "+cv.width+" x "+cv.height+" px, "+(blob.size/1024).toFixed(1)+" KB"+note;
+      if(kb>0 && blob.size>kb*1024) msg+=". Could not reach "+kb+" KB; this is the smallest we could make.";
+      $("outinfo").textContent=msg;
+      $("out").style.display="block";
+      $("out").scrollIntoView({behavior:"smooth"});
+    }catch(e){
+      alert("Something went wrong: "+e.message);
+    }finally{
+      $("go").disabled=false; $("go").textContent="Resize image";
+    }
+  }
+})();
+</script>
+</body>
+</html>

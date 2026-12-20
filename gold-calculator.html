@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Price Calculator Pakistan: Tola, Gram, Masha, Ratti Converter</title>
+<meta name="description" content="Free gold calculator for Pakistan. Convert tola, masha, ratti and gram, and work out the price of your gold for 24k, 22k, 21k or 18k with making charges.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+<div class="crumbs"><a href="index.html">Home</a> / Gold Calculator</div>
+<h1>Gold Calculator: Tola, Gram, Masha &amp; Ratti</h1>
+<p class="lead">Convert gold weights and find the price of your jewellery. Enter today's 24k rate per tola from your jeweller or a rate website.</p>
+
+<div class="card">
+  <div class="row">
+    <div><label for="wt">Weight</label><input type="number" id="wt" min="0" step="any" placeholder="e.g. 2.5"></div>
+    <div><label for="unit">Unit</label>
+      <select id="unit">
+        <option value="tola">Tola</option>
+        <option value="gram">Gram</option>
+        <option value="masha">Masha</option>
+        <option value="ratti">Ratti</option>
+      </select>
+    </div>
+    <div><label for="karat">Purity</label>
+      <select id="karat">
+        <option value="24">24 karat (pure)</option>
+        <option value="22" selected>22 karat</option>
+        <option value="21">21 karat</option>
+        <option value="18">18 karat</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div><label for="rate">24k gold rate per tola (Rs)</label><input type="number" id="rate" min="0" step="any" placeholder="enter today's rate"></div>
+    <div><label for="mk">Making charges</label><input type="number" id="mk" min="0" step="any" value="0"></div>
+    <div><label for="mkt">Charged as</label>
+      <select id="mkt">
+        <option value="pg">Rs per gram</option>
+        <option value="pt">Rs per tola</option>
+        <option value="pct">Percent of gold value</option>
+        <option value="flat">Flat amount</option>
+      </select>
+    </div>
+  </div>
+  <div class="actions"><button id="calc">Calculate</button></div>
+
+  <div id="res" class="result" style="display:none">
+    <div class="kv"><span>Weight in tola</span><b id="o_tola"></b></div>
+    <div class="kv"><span>Weight in grams</span><b id="o_gram"></b></div>
+    <div class="kv"><span>Weight in masha</span><b id="o_masha"></b></div>
+    <div class="kv"><span>Weight in ratti</span><b id="o_ratti"></b></div>
+    <div class="kv"><span>Pure gold content</span><b id="o_pure"></b></div>
+    <div class="kv"><span>Gold value</span><b id="o_val"></b></div>
+    <div class="kv"><span>Making charges</span><b id="o_mk"></b></div>
+    <div class="kv big"><span>Total price</span><b id="o_tot"></b></div>
+  </div>
+  <p class="note">Estimate only. Jewellers may use their own purity rules and wastage deductions. 1 tola = 11.664 grams = 12 masha = 96 ratti.</p>
+</div>
+
+<div class="ad">Ad space</div>
+
+<section class="card faq">
+  <h2>Gold units in Pakistan</h2>
+  <h3>How many grams in a tola?</h3><p>One tola is 11.664 grams.</p>
+  <h3>How many masha and ratti in a tola?</h3><p>12 masha or 96 ratti make one tola, and 1 masha is 8 ratti.</p>
+  <h3>How is 22k gold priced?</h3><p>22 karat is 22/24 pure, so its value is about 91.7 percent of the 24k rate for the same weight, plus making charges.</p>
+</section>
+<div id="related"></div>
+</main>
+<script src="assets/site.js"></script>
+<script>
+var G_PER_TOLA=11.664;
+var TO_GRAM={tola:G_PER_TOLA,gram:1,masha:G_PER_TOLA/12,ratti:G_PER_TOLA/96};
+function run(){
+  var w=+$("wt").value;
+  if(!(w>0)){$("res").style.display="none";return}
+  var g=w*TO_GRAM[$("unit").value];
+  var tola=g/G_PER_TOLA;
+  $("o_tola").textContent=tola.toFixed(4);
+  $("o_gram").textContent=g.toFixed(3)+" g";
+  $("o_masha").textContent=(tola*12).toFixed(3);
+  $("o_ratti").textContent=(tola*96).toFixed(2);
+  var k=+$("karat").value, pureG=g*k/24;
+  $("o_pure").textContent=pureG.toFixed(3)+" g of pure gold";
+  var rate=+$("rate").value;
+  if(rate>0){
+    var val=tola*rate*k/24, mk=+$("mk").value||0, mt=$("mkt").value, m=0;
+    if(mt==="pg") m=mk*g; else if(mt==="pt") m=mk*tola; else if(mt==="pct") m=val*mk/100; else m=mk;
+    $("o_val").textContent="Rs "+fmt(val);
+    $("o_mk").textContent="Rs "+fmt(m);
+    $("o_tot").textContent="Rs "+fmt(val+m);
+  } else {
+    $("o_val").textContent="Enter the gold rate";
+    $("o_mk").textContent="-";
+    $("o_tot").textContent="-";
+  }
+  $("res").style.display="block";
+}
+["wt","unit","karat","rate","mk","mkt"].forEach(function(id){$(id).addEventListener("input",run)});
+$("calc").addEventListener("click",run);
+</script>
+</body>
+</html>

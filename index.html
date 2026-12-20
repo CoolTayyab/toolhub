@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Online Tools for Pakistan: Image Resizer, Tax Calculator, Urdu Tools</title>
+<meta name="description" content="Free browser-based tools: resize images to 50KB, make passport photos, Pakistan salary tax calculator, Roman Urdu to Urdu, gold, bijli bill and Zakat calculators.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="">
+<main class="wrap">
+  <section class="hero">
+    <h1>Free online tools that actually work</h1>
+    <p class="lead">Fast, free and private. Everything runs inside your browser, so your photos and data never leave your device.</p>
+  </section>
+  <div class="grid" id="tools"></div>
+  <div class="ad">Ad space</div>
+  <section class="card faq">
+    <h2>Why use these tools?</h2>
+    <h3>Is it really free?</h3><p>Yes. No sign-up, no watermark, no limits.</p>
+    <h3>Are my files safe?</h3><p>Your images and text are processed on your own device. Nothing is uploaded to a server.</p>
+    <h3>Which tools are made for Pakistan?</h3><p>The salary tax calculator, CNIC photo maker, Roman Urdu converter, gold, bijli bill and Zakat tools are built around Pakistani rules and units.</p>
+  </section>
+</main>
+<script src="assets/site.js"></script>
+<script>
+document.getElementById("tools").innerHTML = SITE.tools.map(function(t){
+  return '<a class="tile" href="'+t.slug+'.html"><span class="ico">'+t.ico+'</span><b>'+t.name+'</b><small>'+t.short+'</small></a>';
+}).join("");
+</script>
+</body>
+</html>
